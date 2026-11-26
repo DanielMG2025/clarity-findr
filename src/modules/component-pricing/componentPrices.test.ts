@@ -116,7 +116,7 @@ describe("estimate", () => {
 
   it("carries its own freshness flag and as-of date", () => {
     const e = estimate("ivf", "ES");
-    expect(e.stale).toBe(false);
+    expect(e.stale).toBe(isEngineStale(e.as_of));
     expect(e.as_of).toBe(COMPONENTS_AS_OF);
   });
 
