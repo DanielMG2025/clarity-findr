@@ -18,7 +18,7 @@
 
 import type { Confidence } from "@/modules/provenance/types";
 
-export const COMPONENTS_AS_OF = "2026-05";
+export const COMPONENTS_AS_OF = "2026-11";
 
 // --- Evidence tiers (what the user sees) -----------------------------------
 export type Tier = "T1_public" | "T2_patients" | "T3_clinics";
@@ -51,6 +51,7 @@ export type ComponentKey =
   | "vitrification"
   | "annual_storage"
   | "frozen_transfer"
+  | "endometrial_prep"
   | "donor_programme"
   | "freezing_cycle";
 
@@ -72,16 +73,17 @@ export interface ComponentRange {
 
 /** ANCHOR: ranges in Spain (EUR). Everything else is derived from here. */
 export const COMPONENTS_ES: ComponentRange[] = [
-  { key: "consultation", label: "First consultation and tests", includes: "Initial assessment, basic blood tests, ultrasound, semen analysis.", min: 150, max: 400, tier: "T1_public", sources: ["ES clinic websites", "Market guides"] },
-  { key: "ivf_base", label: "IVF cycle (base)", includes: "Retrieval, lab, fertilisation and fresh transfer. Does NOT include medication.", min: 3500, max: 4800, tier: "T1_public", sources: ["SEF / ES press 2025", "Market guides 2026"] },
-  { key: "medication", label: "Medication", includes: "Ovarian stimulation drugs. Varies a lot by protocol and response.", min: 900, max: 2200, tier: "T1_public", sources: ["Market guides 2026"], note: "Almost always EXCLUDED from the clinic's advertised price." },
-  { key: "icsi", label: "ICSI (add-on)", includes: "Sperm microinjection, on top of the base cycle.", min: 500, max: 1500, optional: true, tier: "T1_public", sources: ["ES clinic websites"] },
-  { key: "pgt_a", label: "Embryo genetic test (PGT-A)", includes: "Embryo biopsy + analysis. Usually scales with the number of embryos.", min: 1800, max: 3500, optional: true, tier: "T1_public", sources: ["ES clinic websites"], note: "The cost depends on how many embryos are analysed." },
-  { key: "vitrification", label: "Embryo vitrification", includes: "Freezing the embryos left over from the cycle.", min: 400, max: 900, optional: true, tier: "T1_public", sources: ["ES clinic websites"] },
-  { key: "annual_storage", label: "Storage (annual)", includes: "Custody of eggs or embryos. Recurring cost each year.", min: 200, max: 500, recurring: true, tier: "T1_public", sources: ["ES freezing guides 2026"], note: "Subscription-like model: paid while you keep the material." },
-  { key: "frozen_transfer", label: "Frozen embryo transfer (FET)", includes: "Endometrial preparation, thawing and transfer.", min: 800, max: 1800, optional: true, tier: "T1_public", sources: ["ES clinic websites"] },
-  { key: "donor_programme", label: "Egg-donation programme", includes: "Donor eggs, the donor's regulated compensation, coordination, fertilisation and transfer.", min: 5500, max: 8000, tier: "T1_public", sources: ["Egg-donation guides 2026", "SEF"], note: "Guarantee (live-birth) programmes can exceed €15,000." },
-  { key: "freezing_cycle", label: "Egg-freezing cycle", includes: "Stimulation, retrieval and vitrification. Does NOT include medication or storage.", min: 2300, max: 3500, tier: "T1_public", sources: ["ES freezing guides 2026"] },
+  { key: "consultation", label: "First consultation and tests", includes: "Initial assessment, basic blood tests, ultrasound, semen analysis.", min: 150, max: 400, tier: "T1_public", sources: ["Reproducción Asistida ORG (23 Jan 2026)"] },
+  { key: "ivf_base", label: "IVF cycle (base)", includes: "Retrieval, lab, fertilisation and fresh transfer. Does NOT include medication.", min: 3500, max: 5500, tier: "T1_public", sources: ["Reproducción Asistida ORG (23 Jan 2026)", "cuantomecuesta (Apr 2026)"] },
+  { key: "medication", label: "Medication", includes: "Ovarian stimulation drugs. Varies a lot by protocol and response (roughly €1,000–1,500 under 38, €1,500–2,000 over 38).", min: 900, max: 2000, tier: "T1_public", sources: ["cuantomecuesta (Apr 2026)", "Reproducción Asistida ORG (23 Jan 2026)"], note: "Almost always EXCLUDED from the clinic's advertised price." },
+  { key: "icsi", label: "ICSI (add-on)", includes: "Sperm microinjection, on top of the base cycle.", min: 500, max: 800, optional: true, tier: "T1_public", sources: ["cuantomecuesta (Apr 2026)"], note: "Often included in the base cycle; some clinics charge it as an add-on." },
+  { key: "pgt_a", label: "Embryo genetic test (PGT-A)", includes: "Embryo biopsy + analysis. Usually scales with the number of embryos.", min: 1500, max: 3500, optional: true, tier: "T1_public", sources: ["cuantomecuesta (Apr 2026)", "Reproducción Asistida ORG (23 Jan 2026)"], note: "The cost depends on how many embryos are analysed." },
+  { key: "vitrification", label: "Embryo vitrification", includes: "Freezing the embryos left over from the cycle.", min: 500, max: 900, optional: true, tier: "T1_public", sources: ["cuantomecuesta (Apr 2026)"] },
+  { key: "annual_storage", label: "Storage (annual)", includes: "Custody of eggs or embryos. Recurring cost each year.", min: 250, max: 400, recurring: true, tier: "T1_public", sources: ["cuantomecuesta (Apr 2026)", "Reproducción Asistida ORG (23 Jan 2026)"], note: "Subscription-like model: paid while you keep the material." },
+  { key: "frozen_transfer", label: "Frozen embryo transfer (FET)", includes: "Endometrial preparation, thawing and transfer.", min: 800, max: 1500, optional: true, tier: "T1_public", sources: ["cuantomecuesta (Apr 2026)"] },
+  { key: "endometrial_prep", label: "Endometrial preparation (recipient)", includes: "Progesterone and estradiol to prepare the lining for a donor-egg transfer. Much lower than ovarian stimulation, because the recipient is not stimulated.", min: 150, max: 300, tier: "T1_public", sources: ["Reproducción Asistida ORG (23 Jan 2026)"] },
+  { key: "donor_programme", label: "Egg-donation programme", includes: "Donor eggs, the donor's regulated compensation, coordination, fertilisation and transfer.", min: 6500, max: 9000, tier: "T1_public", sources: ["Reproducción Asistida ORG (23 Jan 2026)"], note: "This is the exclusive-donor range. A shared programme (eggs split between recipients) runs from about €4,000–7,500 depending on the number of eggs. Guarantee (live-birth) programmes can exceed €15,000." },
+  { key: "freezing_cycle", label: "Egg-freezing cycle", includes: "Stimulation, retrieval and vitrification. Does NOT include medication or storage.", min: 2500, max: 4000, tier: "T1_public", sources: ["Reproducción Asistida ORG (23 Jan 2026)"] },
 ];
 
 // --- Per-market price-level index ------------------------------------------
@@ -131,7 +133,7 @@ export const PLAN_BASKET: Record<Plan, { label: string; components: ComponentKey
   ivf: { label: "IVF with own eggs", components: ["consultation", "ivf_base", "medication"] },
   ivf_icsi: { label: "IVF + ICSI", components: ["consultation", "ivf_base", "medication", "icsi"] },
   ivf_icsi_pgt: { label: "IVF + ICSI + genetic test", components: ["consultation", "ivf_base", "medication", "icsi", "pgt_a", "vitrification"] },
-  egg_donation: { label: "Egg donation", components: ["consultation", "donor_programme", "medication"] },
+  egg_donation: { label: "Egg donation", components: ["consultation", "donor_programme", "endometrial_prep"] },
   egg_freezing: { label: "Egg freezing", components: ["consultation", "freezing_cycle", "medication", "annual_storage"] },
 };
 

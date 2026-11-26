@@ -44,7 +44,7 @@ describe("estimate", () => {
     const e = estimate("ivf", "ES");
     // consultation + ivf_base + medication
     expect(e.total_min).toBe(150 + 3500 + 900);
-    expect(e.total_max).toBe(400 + 4800 + 2200);
+    expect(e.total_max).toBe(400 + 5500 + 2000);
     expect(e.recurring_min).toBe(0);
     expect(e.lines).toHaveLength(PLAN_BASKET.ivf.components.length);
     expect(e.explanation).toMatch(/for Spain/);
@@ -53,16 +53,25 @@ describe("estimate", () => {
 
   it("keeps recurring storage out of the one-off total and multiplies by years", () => {
     const e = estimate("egg_freezing", "ES", { storageYears: 2 });
-    expect(e.recurring_min).toBe(200 * 2);
-    expect(e.recurring_max).toBe(500 * 2);
+    expect(e.recurring_min).toBe(250 * 2);
+    expect(e.recurring_max).toBe(400 * 2);
     // storage is not in the one-off total
-    expect(e.total_min).toBe(150 + 2300 + 900);
+    expect(e.total_min).toBe(150 + 2500 + 900);
   });
 
   it("never reports high confidence from public data alone", () => {
     for (const m of MARKETS) {
       expect(estimate("ivf", m.code).confidence).not.toBe("high");
     }
+  });
+
+  it("models egg donation with endometrial prep, not ovarian stimulation", () => {
+    const e = estimate("egg_donation", "ES");
+    expect(e.lines.map((l) => l.key)).toEqual(["consultation", "donor_programme", "endometrial_prep"]);
+    // the recipient is not stimulated: full stimulation medication must not be added
+    expect(e.lines.some((l) => l.key === "medication")).toBe(false);
+    expect(e.total_min).toBe(150 + 6500 + 150);
+    expect(e.total_max).toBe(400 + 9000 + 300);
   });
 });
 
