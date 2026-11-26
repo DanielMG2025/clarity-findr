@@ -24,6 +24,7 @@ export const CITATION_SOURCE_SCOPE: Record<string, GeoScope> = {
   hfea_2022: { kind: "country", code: "UK" },
   eshre_eim_2019: { kind: "regional", region: "EU" },
   atlas_2024: { kind: "per_country" },
+  mclernon_2016: { kind: "country", code: "UK" },
 };
 
 export function citationScope(sourceId: string): GeoScope {
