@@ -5,6 +5,7 @@
  * existing consumer yet; RLS on each table still decides what is returned.
  */
 import { supabase } from "@/integrations/supabase/client";
+import type { ProvenanceType } from "../provenance/provenanceTypes";
 import {
   aggregatedToPriceRecord,
   scrapedToPriceRecord,
@@ -23,13 +24,14 @@ export async function fetchAggregatedAsPriceRecords(): Promise<PriceRecord[]> {
 export async function fetchScrapedAsPriceRecords(): Promise<PriceRecord[]> {
   const { data, error } = await supabase.from("scraped_pricing").select("*");
   if (error) throw error;
-  return (data ?? []).map(scrapedToPriceRecord);
+  // The database CHECK constrains this text column to ProvenanceType.
+  return (data ?? []).map((row) => scrapedToPriceRecord({ ...row, provenance: row.provenance as ProvenanceType }));
 }
 
 export async function fetchUserQuotesAsPriceRecords(): Promise<PriceRecord[]> {
   const { data, error } = await supabase.from("user_submitted_quotes").select("*");
   if (error) throw error;
-  return (data ?? []).map(userQuoteToPriceRecord);
+  return (data ?? []).map((row) => userQuoteToPriceRecord({ ...row, provenance: row.provenance as ProvenanceType }));
 }
 
 export async function fetchClinicsAsCentres(): Promise<Centre[]> {
@@ -41,5 +43,5 @@ export async function fetchClinicsAsCentres(): Promise<Centre[]> {
 export async function fetchUserQuotesAsPatientQuotes(): Promise<PatientQuote[]> {
   const { data, error } = await supabase.from("user_submitted_quotes").select("*");
   if (error) throw error;
-  return (data ?? []).map(userQuoteToPatientQuote);
+  return (data ?? []).map((row) => userQuoteToPatientQuote({ ...row, provenance: row.provenance as ProvenanceType }));
 }

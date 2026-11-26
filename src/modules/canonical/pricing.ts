@@ -7,12 +7,14 @@
  * price_records + price_components). It does so through PURE adapter
  * functions: row in → canonical record out, no I/O.
  *
- * - The database is unchanged: no schema change, no data migration.
+ * - Provenance mirrors the database taxonomy; these adapters remain read-only.
  * - Existing pricing consumers (PricingLab, reports, admin dashboards…) are
  *   untouched and do not import this module.
  * - Migrating consumers onto this layer, and later the DB itself, are
  *   deliberate follow-up steps.
  */
+
+import { provenanceConfidence, type ProvenanceType } from "../provenance/provenanceTypes";
 
 export type AlcanceDeclarado = "todo_incluido" | "solo_honorarios" | "no_especificado";
 export type UnitModel = "per_procedure" | "per_cycle" | "per_graft" | "per_session" | "per_area";
@@ -42,6 +44,7 @@ export interface PriceRecord {
   source_url: string | null;
   captured_at: string | null; // ISO date/datetime
   confidence: PriceConfidence;
+  provenance?: ProvenanceType;
   note: string | null;
   components: PriceComponent[];
 }
@@ -62,6 +65,7 @@ export interface AggregatedPricingRow {
 
 export interface ScrapedPricingRow {
   id: string;
+  provenance?: ProvenanceType;
   clinic_name: string;
   treatment_type: string;
   scraped_price: number;
@@ -84,6 +88,7 @@ export interface ScrapedPricingRow {
 
 export interface UserSubmittedQuoteRow {
   id: string;
+  provenance?: ProvenanceType;
   clinic_name: string;
   country: string | null;
   treatment_type: string;
@@ -160,6 +165,7 @@ export function scrapedToPriceRecord(row: ScrapedPricingRow): PriceRecord {
     source_url: row.source_url,
     captured_at: row.scraped_at,
     confidence: pc >= 0.8 ? "high" : pc >= 0.5 ? "medium" : "low",
+    provenance: row.provenance,
     note: row.notes,
     components: components(row.base_price, row.medication_estimate, row.extras_estimate),
   };
@@ -182,7 +188,8 @@ export function userQuoteToPriceRecord(row: UserSubmittedQuoteRow): PriceRecord 
     source_name: "patient-submitted",
     source_url: null,
     captured_at: row.date_received,
-    confidence: row.is_verified ? "high" : "low",
+    confidence: row.provenance ? provenanceConfidence(row.provenance) : (row.is_verified ? "high" : "low"),
+    provenance: row.provenance,
     note: row.notes,
     components: components(row.base_price, row.medication_cost, row.extras_cost),
   };

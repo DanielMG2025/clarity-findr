@@ -242,6 +242,7 @@ export type Database = {
           id: string
           medication_estimate: number | null
           name: string
+          provenance: string
           rating_score: number | null
           success_rate_estimate: number | null
           tier: string
@@ -259,6 +260,7 @@ export type Database = {
           id?: string
           medication_estimate?: number | null
           name: string
+          provenance?: string
           rating_score?: number | null
           success_rate_estimate?: number | null
           tier?: string
@@ -276,6 +278,7 @@ export type Database = {
           id?: string
           medication_estimate?: number | null
           name?: string
+          provenance?: string
           rating_score?: number | null
           success_rate_estimate?: number | null
           tier?: string
@@ -867,6 +870,7 @@ export type Database = {
           notes: string | null
           parse_confidence: number
           pricing_type: string
+          provenance: string
           raw_price: number | null
           raw_text: string | null
           scraped_at: string
@@ -888,6 +892,7 @@ export type Database = {
           notes?: string | null
           parse_confidence?: number
           pricing_type?: string
+          provenance?: string
           raw_price?: number | null
           raw_text?: string | null
           scraped_at?: string
@@ -909,6 +914,7 @@ export type Database = {
           notes?: string | null
           parse_confidence?: number
           pricing_type?: string
+          provenance?: string
           raw_price?: number | null
           raw_text?: string | null
           scraped_at?: string
@@ -949,6 +955,7 @@ export type Database = {
           is_verified: boolean
           medication_cost: number
           notes: string | null
+          provenance: string
           total_price: number | null
           treatment_type: string
           user_id: string | null
@@ -964,6 +971,7 @@ export type Database = {
           is_verified?: boolean
           medication_cost?: number
           notes?: string | null
+          provenance?: string
           total_price?: number | null
           treatment_type: string
           user_id?: string | null
@@ -979,6 +987,7 @@ export type Database = {
           is_verified?: boolean
           medication_cost?: number
           notes?: string | null
+          provenance?: string
           total_price?: number | null
           treatment_type?: string
           user_id?: string | null

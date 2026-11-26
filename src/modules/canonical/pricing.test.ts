@@ -109,6 +109,11 @@ describe("userQuoteToPriceRecord", () => {
     expect(userQuoteToPriceRecord(quote).confidence).toBe("high");
     expect(userQuoteToPriceRecord({ ...quote, is_verified: false }).confidence).toBe("low");
   });
+  it.each([true, false])("external_reference → medium regardless of is_verified=%s", (is_verified) => {
+    const r = userQuoteToPriceRecord({ ...quote, provenance: "external_reference", is_verified });
+    expect(r.confidence).toBe("medium");
+    expect(r.provenance).toBe("external_reference");
+  });
   it("builds components and omits null ones", () => {
     expect(userQuoteToPriceRecord(quote).components).toEqual([
       { component_name: "base", amount: 4500, is_included: true },

@@ -3,6 +3,7 @@
 // adapter, and the aggregate/explain functions that produce a PriceEstimate.
 
 export * from "./types";
+export * from "./provenanceTypes";
 export * from "./taxonomy";
 export * from "./currency";
 export * from "./fromScrapedRow";
