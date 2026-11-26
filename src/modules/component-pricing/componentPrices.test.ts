@@ -6,6 +6,8 @@ import {
   COMPONENTS_ES,
   MARKETS,
   PLAN_BASKET,
+  PLAN_FAMILY,
+  type Plan,
   planForProfile,
   componentEstimateForProfile,
 } from "./componentPrices";
@@ -48,6 +50,32 @@ describe("componentIn", () => {
 });
 
 describe("estimate", () => {
+  it("assigns a family to every plan", () => {
+    for (const plan of Object.keys(PLAN_BASKET) as Plan[]) {
+      expect(PLAN_FAMILY[plan]).toBeDefined();
+    }
+  });
+
+  it.each<{ plan: Plan; min: number; max: number }>([
+    { plan: "iui_partner", min: 150 + 700, max: 400 + 1100 },
+    { plan: "iui_donor", min: 150 + 1000, max: 400 + 1700 },
+    { plan: "ropa", min: 150 + 3900 + 900, max: 400 + 5900 + 2000 },
+    { plan: "embryo_adoption", min: 150 + 1700 + 150, max: 400 + 3000 + 300 },
+    { plan: "double_donation", min: 150 + 5000 + 150, max: 400 + 9500 + 300 },
+    { plan: "egg_donation_shared", min: 150 + 4000 + 150, max: 400 + 7500 + 300 },
+  ])("produces a positive estimate with the sourced Spain totals for $plan", ({ plan, min, max }) => {
+    const e = estimate(plan, "ES");
+    expect(e.lines.length).toBeGreaterThan(0);
+    expect(e.total_min).toBeGreaterThan(0);
+    expect(e.total_max).toBeGreaterThanOrEqual(e.total_min);
+    expect(e.total_min).toBe(min);
+    expect(e.total_max).toBe(max);
+  });
+
+  it("prices shared egg donation below exclusive at the low end", () => {
+    expect(estimate("egg_donation_shared", "ES").total_min).toBeLessThan(estimate("egg_donation", "ES").total_min);
+  });
+
   it("flows the egg-donation family factor through to Greek totals", () => {
     expect(estimate("egg_donation", "GR").total_max).toBeGreaterThan(estimate("egg_donation", "ES").total_max);
   });
@@ -95,7 +123,8 @@ describe("configurator bridge", () => {
     expect(planForProfile({ treatment: "ivf", country: "Spain", needs_pgt: true })).toBe("ivf_icsi_pgt");
     expect(planForProfile({ treatment: "donor", country: "Spain" })).toBe("egg_donation");
     expect(planForProfile({ treatment: "freezing", country: "Spain" })).toBe("egg_freezing");
-    expect(planForProfile({ treatment: "iui", country: "Spain" })).toBeNull();
+    expect(planForProfile({ treatment: "iui", country: "Spain" })).toBe("iui_partner");
+    expect(planForProfile({ treatment: "study", country: "Spain" })).toBeNull();
   });
 
   it("estimates for covered treatments and maps country labels to markets", () => {
@@ -106,6 +135,7 @@ describe("configurator bridge", () => {
     expect(cz.total_max).toBeLessThan(es.total_max); // cheaper market
     // unknown country falls back to Spain; uncovered treatment returns null
     expect(componentEstimateForProfile({ treatment: "ivf", country: "Germany" })!.market.code).toBe("ES");
-    expect(componentEstimateForProfile({ treatment: "iui", country: "Spain" })).toBeNull();
+    expect(componentEstimateForProfile({ treatment: "iui", country: "Spain" })?.plan).toBe("iui_partner");
+    expect(componentEstimateForProfile({ treatment: "study", country: "Spain" })).toBeNull();
   });
 });

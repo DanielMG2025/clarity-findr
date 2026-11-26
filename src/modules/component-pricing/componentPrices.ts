@@ -55,7 +55,13 @@ export type ComponentKey =
   | "frozen_transfer"
   | "endometrial_prep"
   | "donor_programme"
-  | "freezing_cycle";
+  | "freezing_cycle"
+  | "iui_partner"
+  | "iui_donor"
+  | "ropa"
+  | "embryo_adoption"
+  | "double_donation"
+  | "donor_programme_shared";
 
 export interface ComponentRange {
   key: ComponentKey;
@@ -84,8 +90,14 @@ export const COMPONENTS_ES: ComponentRange[] = [
   { key: "annual_storage", label: "Storage (annual)", includes: "Custody of eggs or embryos. Recurring cost each year.", min: 250, max: 400, recurring: true, tier: "T1_public", sources: ["cuantomecuesta (Apr 2026)", "Reproducción Asistida ORG (23 Jan 2026)"], note: "Subscription-like model: paid while you keep the material." },
   { key: "frozen_transfer", label: "Frozen embryo transfer (FET)", includes: "Endometrial preparation, thawing and transfer.", min: 800, max: 1500, optional: true, tier: "T1_public", sources: ["cuantomecuesta (Apr 2026)"] },
   { key: "endometrial_prep", label: "Endometrial preparation (recipient)", includes: "Progesterone and estradiol to prepare the lining for a donor-egg transfer. Much lower than ovarian stimulation, because the recipient is not stimulated.", min: 150, max: 300, tier: "T1_public", sources: ["Reproducción Asistida ORG (23 Jan 2026)"] },
-  { key: "donor_programme", label: "Egg-donation programme", includes: "Donor eggs, the donor's regulated compensation, coordination, fertilisation and transfer.", min: 6500, max: 9000, tier: "T1_public", sources: ["Reproducción Asistida ORG (23 Jan 2026)"], note: "This is the exclusive-donor range. A shared programme (eggs split between recipients) runs from about €4,000–7,500 depending on the number of eggs. Guarantee (live-birth) programmes can exceed €15,000." },
+  { key: "donor_programme", label: "Egg-donation programme", includes: "Donor eggs, the donor's regulated compensation, coordination, fertilisation and transfer.", min: 6500, max: 9000, tier: "T1_public", sources: ["Reproducción Asistida ORG (23 Jan 2026)"], note: "Exclusive-donor range. A shared programme (eggs split between recipients) is a separate plan. Guarantee (live-birth) programmes can exceed €15,000." },
   { key: "freezing_cycle", label: "Egg-freezing cycle", includes: "Stimulation, retrieval and vitrification. Does NOT include medication or storage.", min: 2500, max: 4000, tier: "T1_public", sources: ["Reproducción Asistida ORG (23 Jan 2026)"] },
+  { key: "iui_partner", label: "Artificial insemination (partner sperm)", includes: "Monitoring, trigger and insemination with the partner's sperm. Headline range; medication is usually extra.", min: 700, max: 1100, tier: "T1_public", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "Component breakdown in preparation." },
+  { key: "iui_donor", label: "Artificial insemination (donor sperm)", includes: "As partner insemination, plus the donor sperm sample.", min: 1000, max: 1700, tier: "T1_public", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "Component breakdown in preparation." },
+  { key: "ropa", label: "Reciprocal IVF (ROPA)", includes: "One partner provides the eggs, the other carries the pregnancy; requires donor sperm. The cycle only — medication and the first consultation are shown separately.", min: 3900, max: 5900, tier: "T1_public", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "Component breakdown in preparation." },
+  { key: "embryo_adoption", label: "Embryo adoption", includes: "Reception of a donated embryo: thaw and transfer. No ovarian stimulation is needed; endometrial preparation is shown separately.", min: 1700, max: 3000, tier: "T1_public", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "The lowest-cost route to pregnancy with donated gametes." },
+  { key: "double_donation", label: "Double donation (programme)", includes: "Donor eggs AND donor sperm, fertilisation and transfer. Endometrial preparation is shown separately.", min: 5000, max: 9500, tier: "T1_public", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "Component breakdown in preparation." },
+  { key: "donor_programme_shared", label: "Egg-donation programme (shared)", includes: "Eggs from one donor split between recipients. Cheaper than the exclusive programme; the price rises with the number of eggs (4 / 6 / 8).", min: 4000, max: 7500, tier: "T1_public", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "Shared alternative to the exclusive donor programme." },
 ];
 
 // --- Per-market price-level index ------------------------------------------
@@ -165,7 +177,8 @@ export function componentIn(key: ComponentKey, marketCode: string, family: Treat
 }
 
 // --- Basket: which components apply to each scenario -----------------------
-export type Plan = "ivf" | "ivf_icsi" | "ivf_icsi_pgt" | "egg_donation" | "egg_freezing";
+export type Plan = "ivf" | "ivf_icsi" | "ivf_icsi_pgt" | "egg_donation" | "egg_freezing"
+  | "iui_partner" | "iui_donor" | "ropa" | "embryo_adoption" | "double_donation" | "egg_donation_shared";
 
 export const PLAN_BASKET: Record<Plan, { label: string; components: ComponentKey[] }> = {
   ivf: { label: "IVF with own eggs", components: ["consultation", "ivf_base", "medication"] },
@@ -173,6 +186,12 @@ export const PLAN_BASKET: Record<Plan, { label: string; components: ComponentKey
   ivf_icsi_pgt: { label: "IVF + ICSI + genetic test", components: ["consultation", "ivf_base", "medication", "icsi", "pgt_a", "vitrification"] },
   egg_donation: { label: "Egg donation", components: ["consultation", "donor_programme", "endometrial_prep"] },
   egg_freezing: { label: "Egg freezing", components: ["consultation", "freezing_cycle", "medication", "annual_storage"] },
+  iui_partner: { label: "Artificial insemination (partner)", components: ["consultation", "iui_partner"] },
+  iui_donor: { label: "Artificial insemination (donor)", components: ["consultation", "iui_donor"] },
+  ropa: { label: "Reciprocal IVF (ROPA)", components: ["consultation", "ropa", "medication"] },
+  embryo_adoption: { label: "Embryo adoption", components: ["consultation", "embryo_adoption", "endometrial_prep"] },
+  double_donation: { label: "Double donation", components: ["consultation", "double_donation", "endometrial_prep"] },
+  egg_donation_shared: { label: "Egg donation (shared)", components: ["consultation", "donor_programme_shared", "endometrial_prep"] },
 };
 
 /** Which treatment family each plan belongs to (drives the market index used). */
@@ -182,6 +201,12 @@ export const PLAN_FAMILY: Record<Plan, TreatmentFamily> = {
   ivf_icsi_pgt: "own_cycle",
   egg_donation: "egg_donation",
   egg_freezing: "own_cycle",
+  iui_partner: "own_cycle",
+  iui_donor: "own_cycle",
+  ropa: "own_cycle",
+  embryo_adoption: "egg_donation",
+  double_donation: "egg_donation",
+  egg_donation_shared: "egg_donation",
 };
 
 // --- Explainable estimate --------------------------------------------------
@@ -282,7 +307,8 @@ export function planForProfile(p: ProfileForEstimate): Plan | null {
     if (p.needs_icsi || p.treatment === "icsi") return "ivf_icsi";
     return "ivf";
   }
-  return null; // iui / study aren't covered by this engine
+  if (p.treatment === "iui") return "iui_partner";
+  return null; // study and other uncovered treatments
 }
 
 /** Component-level estimate for a configurator profile, or null if uncovered. */
