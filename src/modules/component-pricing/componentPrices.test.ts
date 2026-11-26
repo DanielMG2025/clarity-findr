@@ -4,6 +4,9 @@ import {
   componentIn,
   estimate,
   COMPONENTS_ES,
+  COMPONENTS_AS_OF,
+  FRESHNESS_MAX_AGE_MONTHS,
+  isEngineStale,
   MARKETS,
   PLAN_BASKET,
   PLAN_FAMILY,
@@ -111,6 +114,12 @@ describe("estimate", () => {
     }
   });
 
+  it("carries its own freshness flag and as-of date", () => {
+    const e = estimate("ivf", "ES");
+    expect(e.stale).toBe(false);
+    expect(e.as_of).toBe(COMPONENTS_AS_OF);
+  });
+
   it("models egg donation with endometrial prep, not ovarian stimulation", () => {
     const e = estimate("egg_donation", "ES");
     expect(e.lines.map((l) => l.key)).toEqual(["consultation", "donor_programme", "endometrial_prep"]);
@@ -118,6 +127,33 @@ describe("estimate", () => {
     expect(e.lines.some((l) => l.key === "medication")).toBe(false);
     expect(e.total_min).toBe(150 + 6500 + 150);
     expect(e.total_max).toBe(400 + 9000 + 300);
+  });
+});
+
+describe("isEngineStale", () => {
+  it("is false on the month the base is dated (0 months)", () => {
+    expect(isEngineStale("2026-11", new Date(2026, 10, 15))).toBe(false);
+  });
+
+  it("is false at 17 months", () => {
+    expect(isEngineStale("2026-11", new Date(2028, 3, 15))).toBe(false);
+  });
+
+  it("is false at exactly 18 months — the window is not strictly greater", () => {
+    expect(isEngineStale("2026-11", new Date(2028, 4, 15))).toBe(false);
+  });
+
+  it("is true at 19 months", () => {
+    expect(isEngineStale("2026-11", new Date(2028, 5, 15))).toBe(true);
+  });
+
+  it("is false for a malformed as-of string", () => {
+    expect(isEngineStale("", new Date(2030, 0, 1))).toBe(false);
+    expect(isEngineStale("bad", new Date(2030, 0, 1))).toBe(false);
+  });
+
+  it("exposes the tunable window", () => {
+    expect(FRESHNESS_MAX_AGE_MONTHS).toBe(18);
   });
 });
 

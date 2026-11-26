@@ -1,7 +1,8 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Info, Repeat, Sparkles } from "lucide-react";
+import { Clock, Info, Repeat, Sparkles } from "lucide-react";
 import { ConfidenceBadge } from "./ConfidenceBadge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { COMPONENTS_AS_OF, IMPROVEMENT_PATH, type Estimate } from "@/modules/component-pricing";
 import { PROVENANCE } from "@/modules/provenance";
 
@@ -26,7 +27,25 @@ export function ComponentBreakdown({ estimate }: { estimate: Estimate }) {
             </div>
           )}
         </div>
-        <ConfidenceBadge level={estimate.confidence} />
+        <div className="flex items-center gap-2 flex-wrap">
+          {estimate.stale && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Badge
+                  variant="outline"
+                  className="gap-1.5 cursor-help bg-warning/15 text-warning-foreground border-warning/30"
+                >
+                  <Clock className="size-3.5" /> Outdated — refresh due
+                </Badge>
+              </TooltipTrigger>
+              <TooltipContent className="max-w-xs">
+                This price base is dated {estimate.as_of} and has passed the freshness window. Treat the range as
+                indicative until it is re-checked.
+              </TooltipContent>
+            </Tooltip>
+          )}
+          <ConfidenceBadge level={estimate.confidence} />
+        </div>
       </div>
 
       <p className="text-sm text-muted-foreground leading-relaxed">{estimate.explanation}</p>

@@ -22,6 +22,17 @@ import { PROVENANCE, type Confidence, type ProvenanceType } from "@/modules/prov
 
 export const COMPONENTS_AS_OF = "2026-11";
 
+/** The component price base is "stale" once its as-of date is more than this many months in the past. Tunable. */
+export const FRESHNESS_MAX_AGE_MONTHS = 18;
+
+/** True when the price base (a "YYYY-MM" as-of string) is older than the freshness window. `now` is injectable so tests stay deterministic; the UI uses the real date, so the flag advances automatically. */
+export function isEngineStale(asOf: string = COMPONENTS_AS_OF, now: Date = new Date()): boolean {
+  const [y, m] = asOf.split("-").map(Number);
+  if (!y || !m) return false;
+  const monthsElapsed = (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m);
+  return monthsElapsed > FRESHNESS_MAX_AGE_MONTHS;
+}
+
 // --- Evidence tiers (what the user sees) -----------------------------------
 export type Tier = "T1_public" | "T2_patients" | "T3_clinics";
 
@@ -225,6 +236,8 @@ export interface Estimate {
   explanation: string;
   caveat: string;
   provenances: ProvenanceType[];
+  stale: boolean;
+  as_of: string;
 }
 
 /** Build the estimate with its breakdown and its "why". */
@@ -268,6 +281,8 @@ export function estimate(plan: Plan, marketCode: string, opts?: { storageYears?:
     explanation: explain(tier, m, lines.length),
     caveat:
       "It's an orientative range, not a quote. Only the clinic can give you an exact price, based on your specific case.",
+    stale: isEngineStale(),
+    as_of: COMPONENTS_AS_OF,
   };
 }
 
