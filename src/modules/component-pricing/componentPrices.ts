@@ -8,8 +8,10 @@
 //
 // METHOD (deliberately transparent):
 //   1. Components are anchored in SPAIN, where the public data is best.
-//   2. For other markets we apply a PRICE-LEVEL INDEX derived from the per-country
-//      cycle totals we actually have (we don't invent 6 countries × 8 components:
+//   2. For other markets we apply a PRICE-LEVEL INDEX PER TREATMENT FAMILY
+//      (own-egg cycle vs egg donation), because the cross-border discount is not
+//      uniform across treatments. It is derived from the per-country cycle totals
+//      we actually have (we don't invent 6 countries × 8 components:
 //      that would be false precision).
 //   3. Every range carries its CONFIDENCE level and its SOURCES.
 //
@@ -89,40 +91,76 @@ export const COMPONENTS_ES: ComponentRange[] = [
 // --- Per-market price-level index ------------------------------------------
 // Derived from per-country cycle TOTALS (public sources). It's a declared
 // approximation, not a per-component-and-country datum.
+export type TreatmentFamily = "own_cycle" | "egg_donation";
+
+export interface MarketIndexEntry {
+  value: number;      // 1.00 = Spain
+  confidence: Confidence;
+  source: string;     // dated source, or "" when not yet sourced
+}
+
 export interface Market {
   code: string;
   label: string;
-  index: number; // 1.00 = Spain
-  confidence: Confidence;
+  /** Price-level index vs Spain, PER treatment family. The cross-border discount
+   *  is not uniform: large for egg donation in some markets, small (or negative)
+   *  for own-egg IVF. Derived from per-country cycle totals, not per-component data. */
+  index: Record<TreatmentFamily, MarketIndexEntry>;
+  confidence: Confidence; // overall market confidence (weakest family)
   note?: string;
 }
 
+const SRC_123 = "123.clinic (Nov 2026)";
+const SRC_ES_ANCHOR = "Spain anchor (primary sources)";
+
 export const MARKETS: Market[] = [
-  { code: "ES", label: "Spain", index: 1.0, confidence: "medium" },
-  { code: "CZ", label: "Czech Republic", index: 0.65, confidence: "medium", note: "European low end; frequent treatment destination." },
-  { code: "GR", label: "Greece", index: 0.75, confidence: "medium" },
-  { code: "PT", label: "Portugal", index: 0.88, confidence: "low" },
-  { code: "DK", label: "Denmark", index: 0.98, confidence: "low", note: "Sparse data; to validate." },
-  { code: "CY", label: "Cyprus", index: 0.65, confidence: "low", note: "Regulation varies by area." },
+  { code: "ES", label: "Spain", confidence: "medium", index: {
+      own_cycle: { value: 1.0, confidence: "medium", source: SRC_ES_ANCHOR },
+      egg_donation: { value: 1.0, confidence: "medium", source: SRC_ES_ANCHOR },
+  } },
+  { code: "CZ", label: "Czech Republic", confidence: "medium", note: "Frequent treatment destination; cheaper for own-egg IVF than for egg donation.", index: {
+      own_cycle: { value: 0.86, confidence: "medium", source: SRC_123 },
+      egg_donation: { value: 0.93, confidence: "medium", source: SRC_123 },
+  } },
+  { code: "GR", label: "Greece", confidence: "medium", note: "Not a bargain destination on this source: egg donation runs above Spain.", index: {
+      own_cycle: { value: 1.07, confidence: "medium", source: SRC_123 },
+      egg_donation: { value: 1.35, confidence: "medium", source: SRC_123 },
+  } },
+  { code: "PT", label: "Portugal", confidence: "medium", note: "Roughly at Spain's level.", index: {
+      own_cycle: { value: 1.08, confidence: "medium", source: SRC_123 },
+      egg_donation: { value: 1.01, confidence: "medium", source: SRC_123 },
+  } },
+  { code: "PL", label: "Poland", confidence: "medium", note: "The clearest low-cost destination on this source, especially for egg donation.", index: {
+      own_cycle: { value: 0.86, confidence: "medium", source: SRC_123 },
+      egg_donation: { value: 0.75, confidence: "medium", source: SRC_123 },
+  } },
+  { code: "CY", label: "Cyprus", confidence: "low", note: "Mainly an egg-donation destination. Own-egg IVF has no dated source yet.", index: {
+      own_cycle: { value: 0.93, confidence: "low", source: "" },
+      egg_donation: { value: 0.93, confidence: "medium", source: SRC_123 },
+  } },
+  { code: "DK", label: "Denmark", confidence: "low", note: "No dated source yet; figure inherited and pending verification.", index: {
+      own_cycle: { value: 0.98, confidence: "low", source: "" },
+      egg_donation: { value: 0.98, confidence: "low", source: "" },
+  } },
 ];
 
 export function market(code: string): Market {
   return MARKETS.find((m) => m.code === code) ?? MARKETS[0];
 }
 
-/** A component's range adjusted to a market. */
-export function componentIn(key: ComponentKey, marketCode: string): ComponentRange | undefined {
+/** A component's range adjusted to a market, for a given treatment family. */
+export function componentIn(key: ComponentKey, marketCode: string, family: TreatmentFamily = "own_cycle"): ComponentRange | undefined {
   const base = COMPONENTS_ES.find((c) => c.key === key);
   if (!base) return undefined;
   const m = market(marketCode);
   if (m.code === "ES") return base;
+  const idx = m.index[family];
   return {
     ...base,
-    min: Math.round((base.min * m.index) / 10) * 10,
-    max: Math.round((base.max * m.index) / 10) * 10,
-    // outside Spain the datum is weaker: we never raise confidence
-    tier: base.tier,
-    note: [base.note, `Estimated by ${m.label}'s price level (index ${m.index}).`].filter(Boolean).join(" "),
+    min: Math.round((base.min * idx.value) / 10) * 10,
+    max: Math.round((base.max * idx.value) / 10) * 10,
+    tier: base.tier, // outside Spain the datum is weaker: we never raise confidence
+    note: [base.note, `Estimated by ${m.label}'s price level (${family} index ${idx.value}${idx.source ? `, ${idx.source}` : ", source pending"}).`].filter(Boolean).join(" "),
   };
 }
 
@@ -135,6 +173,15 @@ export const PLAN_BASKET: Record<Plan, { label: string; components: ComponentKey
   ivf_icsi_pgt: { label: "IVF + ICSI + genetic test", components: ["consultation", "ivf_base", "medication", "icsi", "pgt_a", "vitrification"] },
   egg_donation: { label: "Egg donation", components: ["consultation", "donor_programme", "endometrial_prep"] },
   egg_freezing: { label: "Egg freezing", components: ["consultation", "freezing_cycle", "medication", "annual_storage"] },
+};
+
+/** Which treatment family each plan belongs to (drives the market index used). */
+export const PLAN_FAMILY: Record<Plan, TreatmentFamily> = {
+  ivf: "own_cycle",
+  ivf_icsi: "own_cycle",
+  ivf_icsi_pgt: "own_cycle",
+  egg_donation: "egg_donation",
+  egg_freezing: "own_cycle",
 };
 
 // --- Explainable estimate --------------------------------------------------
@@ -157,8 +204,9 @@ export interface Estimate {
 export function estimate(plan: Plan, marketCode: string, opts?: { storageYears?: number }): Estimate {
   const basket = PLAN_BASKET[plan];
   const m = market(marketCode);
+  const family = PLAN_FAMILY[plan];
   const lines = basket.components
-    .map((k) => componentIn(k, marketCode))
+    .map((k) => componentIn(k, marketCode, family))
     .filter(Boolean) as (ComponentRange & { key: ComponentKey })[];
 
   const oneOff = lines.filter((l) => !l.recurring);
@@ -172,7 +220,8 @@ export function estimate(plan: Plan, marketCode: string, opts?: { storageYears?:
 
   // The set's tier is the weakest of its components (honesty).
   const tier: Tier = "T1_public";
-  const conf: Confidence = m.confidence === "low" ? "low" : TIER_META[tier].confidence;
+  const idx = m.index[family];
+  const conf: Confidence = idx.confidence === "low" ? "low" : TIER_META[tier].confidence;
 
   return {
     plan,
@@ -211,6 +260,7 @@ const MARKET_CODE_BY_LABEL: Record<string, string> = {
   "Czech Republic": "CZ",
   Greece: "GR",
   Portugal: "PT",
+  Poland: "PL",
   Denmark: "DK",
   Cyprus: "CY",
 };

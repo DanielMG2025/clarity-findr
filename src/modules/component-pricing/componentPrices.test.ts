@@ -12,8 +12,16 @@ import {
 
 describe("markets", () => {
   it("returns Spain at index 1 and falls back to Spain for unknowns", () => {
-    expect(market("ES").index).toBe(1);
+    expect(market("ES").index.own_cycle.value).toBe(1);
     expect(market("ZZ").code).toBe("ES");
+  });
+
+  it("uses different Czech indexes for own cycles and egg donation", () => {
+    expect(market("CZ").index.own_cycle.value).not.toBe(market("CZ").index.egg_donation.value);
+  });
+
+  it("places Greek egg donation above Spain", () => {
+    expect(market("GR").index.egg_donation.value).toBeGreaterThan(1);
   });
 });
 
@@ -28,9 +36,9 @@ describe("componentIn", () => {
   it("scales by the market index for other markets and annotates the note", () => {
     const cz = componentIn("ivf_base", "CZ")!;
     const base = COMPONENTS_ES.find((c) => c.key === "ivf_base")!;
-    expect(cz.min).toBeLessThan(base.min); // CZ index 0.65
+    expect(cz.min).toBeLessThan(base.min); // CZ own-cycle index 0.86
     expect(cz.max).toBeLessThan(base.max);
-    expect(cz.note).toMatch(/index 0\.65/);
+    expect(cz.note).toMatch(/own_cycle index 0\.86/);
   });
 
   it("returns undefined for an unknown component", () => {
@@ -40,6 +48,10 @@ describe("componentIn", () => {
 });
 
 describe("estimate", () => {
+  it("flows the egg-donation family factor through to Greek totals", () => {
+    expect(estimate("egg_donation", "GR").total_max).toBeGreaterThan(estimate("egg_donation", "ES").total_max);
+  });
+
   it("sums one-off components for an IVF plan in Spain", () => {
     const e = estimate("ivf", "ES");
     // consultation + ivf_base + medication
