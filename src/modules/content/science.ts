@@ -106,7 +106,7 @@ export const FINDINGS: Finding[] = [
     strength: "alta",
     source_label: "HFEA — Fertility treatment 2023",
     source_url: "https://www.hfea.gov.uk/about-us/publications/research-and-data/fertility-treatment-2023-trends-and-figures/",
-    source_year: "2022 (prelim.)",
+    source_year: "2023",
   },
   {
     id: "donante", library_slug: "what-is-egg-donation", ...AGE,
