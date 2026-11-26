@@ -1,5 +1,5 @@
 # Roadmap
-- [ ] Patient price explainability: add public-reference taxonomy, expose range provenance, label illustrative comparisons, verify tests and anonymisation.
+- [x] Patient price explainability: added public-reference taxonomy and range provenance, labelled illustrative comparisons, verified 396 passing tests and source-level anonymisation.
 - [x] Price provenance: applied backfill, added taxonomy and canonical adapter support, verified database counts and 395 passing tests.
 - [x] Adapt listening to database-configured RSS sources with strict privacy, source management, and a reviewed real run. Both ingested; inviTRA is archived (2022), so only supported current Spanish content was published.
 - [x] Add allowed-users access control, magic links, and admin Users management; verify revocation and existing admin access.
