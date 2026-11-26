@@ -2,15 +2,15 @@ import { describe, expect, it } from "vitest";
 import { PROVENANCE, provenanceConfidence } from "./provenanceTypes";
 
 describe("price provenance taxonomy", () => {
-  it("contains exactly the six provenance types", () => {
+  it("contains exactly the seven provenance types", () => {
     expect(Object.keys(PROVENANCE).sort()).toEqual([
-      "clinic_rate_card", "clinic_web", "external_reference",
+      "clinic_rate_card", "clinic_web", "published_reference", "external_reference",
       "patient_reference", "forums", "estimated",
     ].sort());
   });
 
-  it("ranks the six types uniquely from 1 to 6", () => {
-    expect(Object.values(PROVENANCE).map((meta) => meta.rank).sort()).toEqual([1, 2, 3, 4, 5, 6]);
+  it("ranks the seven types uniquely in evidence order", () => {
+    expect(Object.values(PROVENANCE).map((meta) => meta.rank)).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 
   it("assigns external references medium confidence", () => {

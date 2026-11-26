@@ -18,7 +18,7 @@
 // All of this is told to the user as-is. Saying "orientative range from public
 // sources, to be refined with clinic data" is MORE credible than faking exactness.
 
-import type { Confidence } from "@/modules/provenance/types";
+import { PROVENANCE, type Confidence, type ProvenanceType } from "@/modules/provenance";
 
 export const COMPONENTS_AS_OF = "2026-11";
 
@@ -75,29 +75,30 @@ export interface ComponentRange {
   /** true = optional / add-on, doesn't always apply */
   optional?: boolean;
   tier: Tier;
+  provenance: ProvenanceType;
   sources: string[];
   note?: string;
 }
 
 /** ANCHOR: ranges in Spain (EUR). Everything else is derived from here. */
 export const COMPONENTS_ES: ComponentRange[] = [
-  { key: "consultation", label: "First consultation and tests", includes: "Initial assessment, basic blood tests, ultrasound, semen analysis.", min: 150, max: 400, tier: "T1_public", sources: ["Reproducción Asistida ORG (23 Jan 2026)"] },
-  { key: "ivf_base", label: "IVF cycle (base)", includes: "Retrieval, lab, fertilisation and fresh transfer. Does NOT include medication.", min: 3500, max: 5500, tier: "T1_public", sources: ["Reproducción Asistida ORG (23 Jan 2026)", "cuantomecuesta (Apr 2026)"] },
-  { key: "medication", label: "Medication", includes: "Ovarian stimulation drugs. Varies a lot by protocol and response (roughly €1,000–1,500 under 38, €1,500–2,000 over 38).", min: 900, max: 2000, tier: "T1_public", sources: ["cuantomecuesta (Apr 2026)", "Reproducción Asistida ORG (23 Jan 2026)"], note: "Almost always EXCLUDED from the clinic's advertised price." },
-  { key: "icsi", label: "ICSI (add-on)", includes: "Sperm microinjection, on top of the base cycle.", min: 500, max: 800, optional: true, tier: "T1_public", sources: ["cuantomecuesta (Apr 2026)"], note: "Often included in the base cycle; some clinics charge it as an add-on." },
-  { key: "pgt_a", label: "Embryo genetic test (PGT-A)", includes: "Embryo biopsy + analysis. Usually scales with the number of embryos.", min: 1500, max: 3500, optional: true, tier: "T1_public", sources: ["cuantomecuesta (Apr 2026)", "Reproducción Asistida ORG (23 Jan 2026)"], note: "The cost depends on how many embryos are analysed." },
-  { key: "vitrification", label: "Embryo vitrification", includes: "Freezing the embryos left over from the cycle.", min: 500, max: 900, optional: true, tier: "T1_public", sources: ["cuantomecuesta (Apr 2026)"] },
-  { key: "annual_storage", label: "Storage (annual)", includes: "Custody of eggs or embryos. Recurring cost each year.", min: 250, max: 400, recurring: true, tier: "T1_public", sources: ["cuantomecuesta (Apr 2026)", "Reproducción Asistida ORG (23 Jan 2026)"], note: "Subscription-like model: paid while you keep the material." },
-  { key: "frozen_transfer", label: "Frozen embryo transfer (FET)", includes: "Endometrial preparation, thawing and transfer.", min: 800, max: 1500, optional: true, tier: "T1_public", sources: ["cuantomecuesta (Apr 2026)"] },
-  { key: "endometrial_prep", label: "Endometrial preparation (recipient)", includes: "Progesterone and estradiol to prepare the lining for a donor-egg transfer. Much lower than ovarian stimulation, because the recipient is not stimulated.", min: 150, max: 300, tier: "T1_public", sources: ["Reproducción Asistida ORG (23 Jan 2026)"] },
-  { key: "donor_programme", label: "Egg-donation programme", includes: "Donor eggs, the donor's regulated compensation, coordination, fertilisation and transfer.", min: 6500, max: 9000, tier: "T1_public", sources: ["Reproducción Asistida ORG (23 Jan 2026)"], note: "Exclusive-donor range. A shared programme (eggs split between recipients) is a separate plan. Guarantee (live-birth) programmes can exceed €15,000." },
-  { key: "freezing_cycle", label: "Egg-freezing cycle", includes: "Stimulation, retrieval and vitrification. Does NOT include medication or storage.", min: 2500, max: 4000, tier: "T1_public", sources: ["Reproducción Asistida ORG (23 Jan 2026)"] },
-  { key: "iui_partner", label: "Artificial insemination (partner sperm)", includes: "Monitoring, trigger and insemination with the partner's sperm. Headline range; medication is usually extra.", min: 700, max: 1100, tier: "T1_public", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "Component breakdown in preparation." },
-  { key: "iui_donor", label: "Artificial insemination (donor sperm)", includes: "As partner insemination, plus the donor sperm sample.", min: 1000, max: 1700, tier: "T1_public", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "Component breakdown in preparation." },
-  { key: "ropa", label: "Reciprocal IVF (ROPA)", includes: "One partner provides the eggs, the other carries the pregnancy; requires donor sperm. The cycle only — medication and the first consultation are shown separately.", min: 3900, max: 5900, tier: "T1_public", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "Component breakdown in preparation." },
-  { key: "embryo_adoption", label: "Embryo adoption", includes: "Reception of a donated embryo: thaw and transfer. No ovarian stimulation is needed; endometrial preparation is shown separately.", min: 1700, max: 3000, tier: "T1_public", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "The lowest-cost route to pregnancy with donated gametes." },
-  { key: "double_donation", label: "Double donation (programme)", includes: "Donor eggs AND donor sperm, fertilisation and transfer. Endometrial preparation is shown separately.", min: 5000, max: 9500, tier: "T1_public", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "Component breakdown in preparation." },
-  { key: "donor_programme_shared", label: "Egg-donation programme (shared)", includes: "Eggs from one donor split between recipients. Cheaper than the exclusive programme; the price rises with the number of eggs (4 / 6 / 8).", min: 4000, max: 7500, tier: "T1_public", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "Shared alternative to the exclusive donor programme." },
+  { key: "consultation", label: "First consultation and tests", includes: "Initial assessment, basic blood tests, ultrasound, semen analysis.", min: 150, max: 400, tier: "T1_public", provenance: "published_reference", sources: ["Reproducción Asistida ORG (23 Jan 2026)"] },
+  { key: "ivf_base", label: "IVF cycle (base)", includes: "Retrieval, lab, fertilisation and fresh transfer. Does NOT include medication.", min: 3500, max: 5500, tier: "T1_public", provenance: "published_reference", sources: ["Reproducción Asistida ORG (23 Jan 2026)", "cuantomecuesta (Apr 2026)"] },
+  { key: "medication", label: "Medication", includes: "Ovarian stimulation drugs. Varies a lot by protocol and response (roughly €1,000–1,500 under 38, €1,500–2,000 over 38).", min: 900, max: 2000, tier: "T1_public", provenance: "published_reference", sources: ["cuantomecuesta (Apr 2026)", "Reproducción Asistida ORG (23 Jan 2026)"], note: "Almost always EXCLUDED from the clinic's advertised price." },
+  { key: "icsi", label: "ICSI (add-on)", includes: "Sperm microinjection, on top of the base cycle.", min: 500, max: 800, optional: true, tier: "T1_public", provenance: "published_reference", sources: ["cuantomecuesta (Apr 2026)"], note: "Often included in the base cycle; some clinics charge it as an add-on." },
+  { key: "pgt_a", label: "Embryo genetic test (PGT-A)", includes: "Embryo biopsy + analysis. Usually scales with the number of embryos.", min: 1500, max: 3500, optional: true, tier: "T1_public", provenance: "published_reference", sources: ["cuantomecuesta (Apr 2026)", "Reproducción Asistida ORG (23 Jan 2026)"], note: "The cost depends on how many embryos are analysed." },
+  { key: "vitrification", label: "Embryo vitrification", includes: "Freezing the embryos left over from the cycle.", min: 500, max: 900, optional: true, tier: "T1_public", provenance: "published_reference", sources: ["cuantomecuesta (Apr 2026)"] },
+  { key: "annual_storage", label: "Storage (annual)", includes: "Custody of eggs or embryos. Recurring cost each year.", min: 250, max: 400, recurring: true, tier: "T1_public", provenance: "published_reference", sources: ["cuantomecuesta (Apr 2026)", "Reproducción Asistida ORG (23 Jan 2026)"], note: "Subscription-like model: paid while you keep the material." },
+  { key: "frozen_transfer", label: "Frozen embryo transfer (FET)", includes: "Endometrial preparation, thawing and transfer.", min: 800, max: 1500, optional: true, tier: "T1_public", provenance: "published_reference", sources: ["cuantomecuesta (Apr 2026)"] },
+  { key: "endometrial_prep", label: "Endometrial preparation (recipient)", includes: "Progesterone and estradiol to prepare the lining for a donor-egg transfer. Much lower than ovarian stimulation, because the recipient is not stimulated.", min: 150, max: 300, tier: "T1_public", provenance: "published_reference", sources: ["Reproducción Asistida ORG (23 Jan 2026)"] },
+  { key: "donor_programme", label: "Egg-donation programme", includes: "Donor eggs, the donor's regulated compensation, coordination, fertilisation and transfer.", min: 6500, max: 9000, tier: "T1_public", provenance: "published_reference", sources: ["Reproducción Asistida ORG (23 Jan 2026)"], note: "Exclusive-donor range. A shared programme (eggs split between recipients) is a separate plan. Guarantee (live-birth) programmes can exceed €15,000." },
+  { key: "freezing_cycle", label: "Egg-freezing cycle", includes: "Stimulation, retrieval and vitrification. Does NOT include medication or storage.", min: 2500, max: 4000, tier: "T1_public", provenance: "published_reference", sources: ["Reproducción Asistida ORG (23 Jan 2026)"] },
+  { key: "iui_partner", label: "Artificial insemination (partner sperm)", includes: "Monitoring, trigger and insemination with the partner's sperm. Headline range; medication is usually extra.", min: 700, max: 1100, tier: "T1_public", provenance: "published_reference", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "Component breakdown in preparation." },
+  { key: "iui_donor", label: "Artificial insemination (donor sperm)", includes: "As partner insemination, plus the donor sperm sample.", min: 1000, max: 1700, tier: "T1_public", provenance: "published_reference", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "Component breakdown in preparation." },
+  { key: "ropa", label: "Reciprocal IVF (ROPA)", includes: "One partner provides the eggs, the other carries the pregnancy; requires donor sperm. The cycle only — medication and the first consultation are shown separately.", min: 3900, max: 5900, tier: "T1_public", provenance: "published_reference", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "Component breakdown in preparation." },
+  { key: "embryo_adoption", label: "Embryo adoption", includes: "Reception of a donated embryo: thaw and transfer. No ovarian stimulation is needed; endometrial preparation is shown separately.", min: 1700, max: 3000, tier: "T1_public", provenance: "published_reference", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "The lowest-cost route to pregnancy with donated gametes." },
+  { key: "double_donation", label: "Double donation (programme)", includes: "Donor eggs AND donor sperm, fertilisation and transfer. Endometrial preparation is shown separately.", min: 5000, max: 9500, tier: "T1_public", provenance: "published_reference", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "Component breakdown in preparation." },
+  { key: "donor_programme_shared", label: "Egg-donation programme (shared)", includes: "Eggs from one donor split between recipients. Cheaper than the exclusive programme; the price rises with the number of eggs (4 / 6 / 8).", min: 4000, max: 7500, tier: "T1_public", provenance: "published_reference", sources: ["Reproducción Asistida ORG — precios (23 Jan 2026)"], note: "Shared alternative to the exclusive donor programme." },
 ];
 
 // --- Per-market price-level index ------------------------------------------
@@ -223,6 +224,7 @@ export interface Estimate {
   confidence: Confidence;
   explanation: string;
   caveat: string;
+  provenances: ProvenanceType[];
 }
 
 /** Build the estimate with its breakdown and its "why". */
@@ -233,6 +235,9 @@ export function estimate(plan: Plan, marketCode: string, opts?: { storageYears?:
   const lines = basket.components
     .map((k) => componentIn(k, marketCode, family))
     .filter(Boolean) as (ComponentRange & { key: ComponentKey })[];
+
+  const provenances = [...new Set(lines.map((line) => line.provenance))]
+    .sort((a, b) => PROVENANCE[a].rank - PROVENANCE[b].rank);
 
   const oneOff = lines.filter((l) => !l.recurring);
   const rec = lines.filter((l) => l.recurring);
@@ -253,6 +258,7 @@ export function estimate(plan: Plan, marketCode: string, opts?: { storageYears?:
     plan_label: basket.label,
     market: m,
     lines,
+    provenances,
     total_min,
     total_max,
     recurring_min,

@@ -50,6 +50,12 @@ describe("componentIn", () => {
 });
 
 describe("estimate", () => {
+  it("tags every anchored component as a public reference and exposes it in the estimate", () => {
+    expect(COMPONENTS_ES.every((component) => component.provenance === "published_reference")).toBe(true);
+    expect(estimate("ivf", "ES").provenances).toContain("published_reference");
+    expect(estimate("ivf", "ES").provenances).toEqual(["published_reference"]);
+  });
+
   it("assigns a family to every plan", () => {
     for (const plan of Object.keys(PLAN_BASKET) as Plan[]) {
       expect(PLAN_FAMILY[plan]).toBeDefined();

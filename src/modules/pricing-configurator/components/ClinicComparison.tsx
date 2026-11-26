@@ -28,9 +28,12 @@ const fmt = (n: number | null) => (n == null ? "—" : `€${n.toLocaleString()}
 export function ClinicComparison() {
   return (
     <Card className="p-6 rounded-none border-0 border-y border-border/70 bg-transparent shadow-none">
+      <Badge variant="outline" className="mb-3 text-muted-foreground">
+        Illustrative example · demo data
+      </Badge>
       <h3 className="font-display text-xl font-medium mb-1">Side-by-side clinics</h3>
       <p className="text-sm text-muted-foreground mb-4">
-        We compare the published price, what other patients have actually paid and our normalized prices.{" "}
+        We compare the published price, an illustrative patient-reported figure (example data) and our normalized prices.{" "}
         <WhatIsThis title="What is a normalized price?">
           The price adjusted so every clinic includes the same items (base + medication + common extras). That way you can compare apples to apples.
         </WhatIsThis>
@@ -41,7 +44,7 @@ export function ClinicComparison() {
             <tr>
               <th className="text-left">Clinic</th>
               <th className="text-right">Published</th>
-              <th className="text-right">Patients</th>
+              <th className="text-right">Patients (example)</th>
               <th className="text-right">Basic</th>
               <th className="text-right">Premium</th>
               <th className="text-left pl-3">Why it changes</th>

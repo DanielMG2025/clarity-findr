@@ -2,7 +2,8 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Info, Repeat, Sparkles } from "lucide-react";
 import { ConfidenceBadge } from "./ConfidenceBadge";
-import { IMPROVEMENT_PATH, type Estimate } from "@/modules/component-pricing";
+import { COMPONENTS_AS_OF, IMPROVEMENT_PATH, type Estimate } from "@/modules/component-pricing";
+import { PROVENANCE } from "@/modules/provenance";
 
 const eur = (n: number) => `€${Math.round(n).toLocaleString()}`;
 
@@ -29,6 +30,20 @@ export function ComponentBreakdown({ estimate }: { estimate: Estimate }) {
       </div>
 
       <p className="text-sm text-muted-foreground leading-relaxed">{estimate.explanation}</p>
+
+      <div>
+        <div className="text-[11px] font-medium uppercase tracking-[0.18em] text-primary mb-2">
+          How we know
+        </div>
+        <ul className="space-y-2 text-xs text-muted-foreground leading-relaxed">
+          {estimate.provenances.map((type) => (
+            <li key={type}>
+              <span className="font-medium text-foreground">{PROVENANCE[type].label.en}</span>
+              {" · "}{PROVENANCE[type].blurb.en} · Updated {COMPONENTS_AS_OF}
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {/* Component breakdown */}
       <div>

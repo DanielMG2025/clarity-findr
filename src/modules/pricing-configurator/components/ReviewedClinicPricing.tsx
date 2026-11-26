@@ -172,16 +172,17 @@ export function ReviewedClinicPricing() {
           <div>
             <CardTitle className="font-display text-xl font-medium">IVF in Madrid · reviewed prices</CardTitle>
             <CardDescription>
-              Estimates based on prices published by the clinics and reviewed by our team.
+              Illustrative example. Orientative estimates from public references; to be replaced with reviewed data.
             </CardDescription>
           </div>
-          <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 border-emerald-200 gap-1">
-            <ShieldCheck className="size-3.5" /> Verified data
-          </Badge>
         </div>
       </CardHeader>
 
       <CardContent className="space-y-4">
+        <p className="text-xs text-muted-foreground flex items-start gap-1.5">
+          <Info className="size-3.5 shrink-0 mt-0.5" />
+          Illustrative example — sample data, not a live price list.
+        </p>
         {completion < 60 && (
           <div className="rounded-lg border border-amber-200 bg-amber-500/10 text-amber-900 px-3 py-2 text-sm flex items-start gap-2">
             <Info className="size-4 mt-0.5 shrink-0" />
