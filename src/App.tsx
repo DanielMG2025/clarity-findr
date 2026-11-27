@@ -33,6 +33,7 @@ import Science from "./pages/Science.tsx";
 import Unirse from "./pages/Unirse.tsx";
 import Admin from "./pages/Admin.tsx";
 import AdminFeedback from "./pages/AdminFeedback.tsx";
+import AdminDataIntelligence from "./pages/admin/AdminDataIntelligence.tsx";
 import { FeedbackWidget } from "./modules/feedback/FeedbackWidget";
 import { useJourneyAnswers } from "./modules/journey-v2/accountSync";
 import { BetaPageViews } from "./modules/beta-analytics/BetaPageViews";
@@ -173,6 +174,7 @@ const App = () => (
             {/* Admin — tabbed control surface (Pills tab is role-gated) */}
             <Route path="/admin" element={<Admin />} />
             <Route path="/admin/feedback" element={<AdminFeedback />} />
+            <Route path="/admin/data-intelligence" element={<AdminDataIntelligence />} />
 
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />

@@ -86,6 +86,11 @@ const Admin = () => {
               </Link>
             </Button>
             <Button asChild variant="outline">
+              <Link to="/admin/data-intelligence">
+                <Database className="size-4" /> Data Intelligence
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
               <Link to="/admin/pricing-dashboard">
                 Open standalone data dashboard <ExternalLink className="size-4" />
               </Link>
